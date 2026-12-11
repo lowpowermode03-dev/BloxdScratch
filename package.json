@@ -1,0 +1,19 @@
+{
+  "name": "bloxdscratch",
+  "version": "1.0.0",
+  "description": "BloxdScratch — a visual programming IDE for building Bloxd.io scripts, game mechanics and minigames.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lowpowermode03-dev/BloxdScratch.git"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "blockly": "^11.2.2"
+  }
+}
