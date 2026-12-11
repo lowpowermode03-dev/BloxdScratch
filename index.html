@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="description" content="BloxdScratch — a visual programming IDE for building Bloxd.io scripts, game mechanics, and minigames without hand-writing JavaScript." />
+  <title>BloxdScratch — Visual Bloxd.io Scripting IDE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2329d3c2'/%3E%3Crect x='7' y='7' width='9' height='9' fill='%2316161a'/%3E%3Crect x='16' y='7' width='9' height='9' fill='%23ffffff' opacity='.85'/%3E%3Crect x='7' y='16' width='9' height='9' fill='%23ffffff' opacity='.55'/%3E%3Crect x='16' y='16' width='9' height='9' fill='%2316161a'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/styles.css" />
+  <script src="/vendor/blockly.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header id="toolbar">
+      <div class="tb-group tb-brand">
+        <span class="logo" aria-hidden="true"></span>
+        <span class="brand-name">BloxdScratch</span>
+        <input id="project-name" class="project-name" type="text" value="Untitled Project" spellcheck="false" aria-label="Project name" />
+        <span id="save-state" class="save-state" title="Autosave status">saved</span>
+      </div>
+
+      <div class="tb-group" id="tb-project">
+        <button class="tb-btn" data-action="new" title="New project">New</button>
+        <button class="tb-btn" data-action="open" title="Open / manage projects">Projects</button>
+        <button class="tb-btn" data-action="templates" title="Starter templates">Templates</button>
+        <button class="tb-btn" data-action="save" title="Save project (Ctrl+S)">Save</button>
+        <button class="tb-btn" data-action="saveas" title="Save as new copy">Save&nbsp;as</button>
+        <button class="tb-btn" data-action="export-json" title="Export project JSON">Export</button>
+        <button class="tb-btn" data-action="import-json" title="Import project JSON">Import</button>
+      </div>
+
+      <div class="tb-group" id="tb-edit">
+        <button class="tb-btn icon" data-action="undo" title="Undo (Ctrl+Z)">&#8630;</button>
+        <button class="tb-btn icon" data-action="redo" title="Redo (Ctrl+Y)">&#8631;</button>
+        <button class="tb-btn icon" data-action="duplicate" title="Duplicate selected">&#10697;</button>
+        <button class="tb-btn icon" data-action="delete" title="Delete selected (Del)">&#128465;</button>
+      </div>
+
+      <div class="tb-group" id="tb-view">
+        <button class="tb-btn icon" data-action="zoom-in" title="Zoom in">&#128269;+</button>
+        <button class="tb-btn icon" data-action="zoom-out" title="Zoom out">&#128269;&minus;</button>
+        <button class="tb-btn icon" data-action="zoom-reset" title="Reset view">&#9678;</button>
+        <button class="tb-btn" data-action="collapse" title="Collapse all blocks">Collapse</button>
+      </div>
+
+      <div class="tb-group tb-right" id="tb-tools">
+        <button class="tb-btn" data-action="search" title="Search blocks">Search</button>
+        <button class="tb-btn" data-action="vars" title="Manage variables">Variables</button>
+        <button class="tb-btn" id="btn-validate" data-action="validate" title="Validate & compile">Validate</button>
+        <button class="tb-btn" data-action="help" title="Documentation & API reference">Help</button>
+        <button class="tb-btn primary" data-action="copy-js" title="Copy generated JavaScript">Copy&nbsp;JS</button>
+        <button class="tb-btn primary" data-action="download-js" title="Download generated JavaScript">Download</button>
+      </div>
+    </header>
+
+    <div id="main">
+      <section id="blockly-area">
+        <div id="blockly-div"></div>
+
+        <!-- Block search overlay -->
+        <div id="search-panel" class="search-panel hidden" role="dialog" aria-label="Block search">
+          <div class="search-head">
+            <input id="search-input" class="search-input" type="text" placeholder="Search blocks by name or description…" spellcheck="false" autocomplete="off" />
+            <button class="search-close" data-action="search-close" title="Close search">&times;</button>
+          </div>
+          <div id="search-results" class="search-results"></div>
+        </div>
+
+        <div id="mobile-hint" class="mobile-hint hidden">Drag blocks from the left palette into the workspace.</div>
+      </section>
+
+      <aside id="inspector" aria-label="Inspector">
+        <div class="inspector-tabs">
+          <button class="itab active" data-itab="inspect">Inspector</button>
+          <button class="itab" data-itab="stats">Project</button>
+          <button class="itab" data-itab="api">API</button>
+        </div>
+        <div class="inspector-body">
+          <div id="inspect-pane" class="ipane active"></div>
+          <div id="stats-pane" class="ipane"></div>
+          <div id="api-pane" class="ipane"></div>
+        </div>
+      </aside>
+    </div>
+
+    <section id="codepanel" aria-label="Generated code">
+      <div class="code-head">
+        <div class="code-tabs">
+          <button class="ctab active" data-ctab="js">Generated JavaScript</button>
+          <button class="ctab" data-ctab="issues">Errors &amp; Warnings <span id="issues-count" class="badge hidden">0</span></button>
+          <button class="ctab" data-ctab="raw">Block JSON</button>
+        </div>
+        <div class="code-meta">
+          <span id="char-count" class="meta-chip" title="Characters used vs Bloxd 16,000 limit">0 / 16000</span>
+          <button class="tb-btn small" data-action="copy-js">Copy</button>
+          <button class="tb-btn small" data-action="download-js">.js</button>
+          <button class="tb-btn small" data-action="toggle-code" title="Collapse panel">&minus;</button>
+        </div>
+      </div>
+      <pre id="code-output" class="code-output" tabindex="0" spellcheck="false"></pre>
+      <pre id="raw-output" class="code-output hidden" tabindex="0" spellcheck="false"></pre>
+      <div id="issues-output" class="issues-output hidden"></div>
+    </section>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile panels">
+      <button data-mtab="blocks" class="active">Blocks</button>
+      <button data-mtab="code">Code</button>
+      <button data-mtab="inspector">Inspect</button>
+      <button data-mtab="projects">Projects</button>
+    </nav>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
